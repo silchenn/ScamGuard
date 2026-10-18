@@ -1,0 +1,6 @@
+{
+  "_comment": "人工审核后的黑名单。只放有可靠来源（警方通报、Chainabuse 多人举报、自己核实过的受害案例）的条目。下面是演示用的占位数据，部署前请替换。",
+  "domains": ["binance-vip-demo.top"],
+  "phones": [],
+  "wallets": []
+}

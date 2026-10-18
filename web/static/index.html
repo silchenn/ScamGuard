@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>防骗查询 · 东南亚诈骗防御工具包</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --border: #e4e2dd;
+    --text: #1c1b19;
+    --text-dim: #6b6862;
+    --accent: #1a6b4f;
+    --accent-ink: #ffffff;
+    --high-bg: #fdecea;
+    --high-border: #f3b4ab;
+    --high-ink: #a32a1f;
+    --medium-bg: #fef6e0;
+    --medium-border: #ecce7e;
+    --medium-ink: #8a6200;
+    --low-bg: #e9f6ee;
+    --low-border: #a9d9bf;
+    --low-ink: #1a6b4f;
+    --code-bg: #f1efe9;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171a;
+      --surface: #1d2024;
+      --border: #30343a;
+      --text: #ecebe8;
+      --text-dim: #9a9790;
+      --accent: #4fae84;
+      --accent-ink: #0b1210;
+      --high-bg: #3a1613;
+      --high-border: #6e241b;
+      --high-ink: #f3a89d;
+      --medium-bg: #332a0d;
+      --medium-border: #5c4a12;
+      --medium-ink: #e8c768;
+      --low-bg: #10271b;
+      --low-border: #214a34;
+      --low-ink: #7fd6a8;
+      --code-bg: #262a2f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 16px 64px;
+  }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px; }
+  .subtitle { color: var(--text-dim); font-size: 0.92rem; margin: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--code-bg);
+    color: var(--text);
+    font: inherit;
+    padding: 12px;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 12px; }
+  label.opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.88rem; color: var(--text-dim);
+    cursor: pointer;
+  }
+  label.opt input { margin: 0; }
+
+  button {
+    font: inherit;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button:disabled { opacity: 0.55; cursor: progress; }
+  button.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .status { font-size: 0.85rem; color: var(--text-dim); }
+
+  .results { display: flex; flex-direction: column; gap: 12px; }
+  .finding {
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .finding.high { background: var(--high-bg); border-color: var(--high-border); }
+  .finding.medium { background: var(--medium-bg); border-color: var(--medium-border); }
+  .finding.low { background: var(--low-bg); border-color: var(--low-border); }
+  .finding-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .finding-kind { font-size: 0.78rem; color: var(--text-dim); }
+  .finding-target {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    word-break: break-all;
+  }
+  .finding-verdict {
+    margin-top: 2px;
+    font-weight: 700;
+  }
+  .finding.high .finding-verdict { color: var(--high-ink); }
+  .finding.medium .finding-verdict { color: var(--medium-ink); }
+  .finding.low .finding-verdict { color: var(--low-ink); }
+  ul.reasons, ul.notes { margin: 8px 0 0; padding-left: 1.2em; }
+  ul.notes { color: var(--text-dim); font-size: 0.9rem; }
+
+  .empty-msg { color: var(--text-dim); }
+
+  .help-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+  .help-footer strong { color: var(--text); }
+
+  details.report summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  details.report[open] summary { margin-bottom: 12px; }
+  input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--code-bg);
+    color: var(--text);
+    font: inherit;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 480px) {
+    .wrap { padding: 20px 14px 48px; }
+    h1 { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🛡️ 防骗查询</h1>
+    <p class="subtitle">粘贴可疑的链接、电话号码、USDT 地址，或整段招聘广告 — 本地规则 + 在线情报源，免费、不记录原文</p>
+  </header>
+
+  <div class="card">
+    <textarea id="input" placeholder="例如：上 binance-vip.top 入金，客服 +855 12 345 678 ……"></textarea>
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="forceJob"> 按招聘广告检测</label>
+      <label class="opt"><input type="checkbox" id="offline"> 离线模式（不联网查询）</label>
+    </div>
+    <div class="actions">
+      <button id="submitBtn">检测</button>
+      <button class="secondary" id="clearBtn" type="button">清空</button>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <div class="card">
+    <details class="report">
+      <summary>⚠️ 举报诈骗目标</summary>
+      <input type="text" id="reportTarget" placeholder="网址 / 电话 / USDT 地址">
+      <textarea id="reportNote" placeholder="简单说明你遇到了什么（选填）" style="min-height:70px"></textarea>
+      <div class="actions">
+        <button id="reportBtn">提交举报</button>
+        <span class="status" id="reportStatus"></span>
+      </div>
+      <p class="status" style="margin-top:10px">举报仅进入待人工审核列表，不会自动拉黑；提交方信息只保存哈希。</p>
+    </details>
+  </div>
+</div>
+
+<script>
+const ICON = { high: "🔴", medium: "🟡", low: "🟢" };
+const $ = (id) => document.getElementById(id);
+
+const input = $("input"), resultsEl = $("results"), statusEl = $("status"), submitBtn = $("submitBtn");
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderReport(data) {
+  resultsEl.innerHTML = "";
+  if (data.empty) {
+    resultsEl.innerHTML = '<div class="card empty-msg">没有在文本里找到链接、电话号码、钱包地址或招聘信息。你可以直接粘贴可疑的网址、号码、USDT 地址，或者整段招聘广告。</div>';
+    return;
+  }
+  for (const f of data.findings) {
+    const div = document.createElement("div");
+    div.className = `finding ${f.level}`;
+    const reasons = f.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("");
+    const notes = f.notes.map((n) => `<li>ℹ️ ${escapeHtml(n)}</li>`).join("");
+    div.innerHTML = `
+      <div class="finding-head">
+        <span>${ICON[f.level]}</span>
+        <span class="finding-kind">${escapeHtml(f.kind_zh)}</span>
+        <span class="finding-target">${escapeHtml(f.display_target)}</span>
+      </div>
+      <div class="finding-verdict">${escapeHtml(f.level_zh)}（风险分 ${f.score}/100）</div>
+      ${reasons ? `<ul class="reasons">${reasons}</ul>` : ""}
+      ${notes ? `<ul class="notes">${notes}</ul>` : ""}
+    `;
+    resultsEl.appendChild(div);
+  }
+  const footer = document.createElement("div");
+  footer.className = "card help-footer";
+  footer.innerHTML = `结果仅供参考，「未发现明显风险」不等于安全。<br>
+    已经转账？<strong>立刻停止继续付款</strong>，保留聊天记录和转账凭证并报警。<br>
+    中国：拨打 110 或国家反诈专线 96110；越南：拨打 113；其他地区请联系当地警方。`;
+  resultsEl.appendChild(footer);
+}
+
+async function doCheck() {
+  const text = input.value.trim();
+  if (!text) { statusEl.textContent = "先粘贴点内容吧"; return; }
+  submitBtn.disabled = true;
+  statusEl.textContent = "检测中……";
+  try {
+    const res = await fetch("/api/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, offline: $("offline").checked, force_job: $("forceJob").checked }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      statusEl.textContent = err.detail || `出错了（${res.status}）`;
+      return;
+    }
+    const data = await res.json();
+    statusEl.textContent = "";
+    renderReport(data);
+  } catch (e) {
+    statusEl.textContent = "网络错误，请稍后再试";
+  } finally {
+    submitBtn.disabled = false;
+  }
+}
+
+submitBtn.addEventListener("click", doCheck);
+input.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") doCheck();
+});
+$("clearBtn").addEventListener("click", () => {
+  input.value = "";
+  resultsEl.innerHTML = "";
+  statusEl.textContent = "";
+  input.focus();
+});
+
+$("reportBtn").addEventListener("click", async () => {
+  const target = $("reportTarget").value.trim();
+  const reportStatus = $("reportStatus");
+  if (!target) { reportStatus.textContent = "先填写举报目标"; return; }
+  reportStatus.textContent = "提交中……";
+  try {
+    const res = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target, note: $("reportNote").value.trim() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      reportStatus.textContent = data.detail || `提交失败（${res.status}）`;
+      return;
+    }
+    reportStatus.textContent = data.message || "已提交";
+    $("reportTarget").value = "";
+    $("reportNote").value = "";
+  } catch (e) {
+    reportStatus.textContent = "网络错误，请稍后再试";
+  }
+});
+</script>
+</body>
+</html>
